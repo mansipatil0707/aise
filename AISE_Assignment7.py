@@ -1,141 +1,55 @@
 from google import genai
 
-client = genai.Client(api_key="    ")
-
-
-
-def generate_document(project_description, document_type):
-
-    if document_type == "SRS":
-
-        prompt = f"""
-You are a software requirements analyst.
-
-Generate a Software Requirements Specification (SRS)
-for the following project:
-
-Project Description:
-{project_description}
-
-Include the following sections:
-
-1. Introduction
-2. Purpose
-3. Scope
-4. Stakeholders
-5. Functional Requirements
-6. Non-Functional Requirements
-7. User Roles
-8. System Requirements
-9. Constraints
-10. Assumptions
-"""
-
-    elif document_type == "User Stories":
-
-        prompt = f"""
-You are an Agile software development expert.
-
-Generate user stories for the following software project:
-
-Project Description:
-{project_description}
-
-Use the format:
-
-As a [user],
-I want [functionality],
-so that [benefit].
-
-Generate at least 8 meaningful user stories.
-Also include acceptance criteria for each story.
-"""
-
-    else:
-
-        prompt = f"""
-You are a software documentation expert.
-
-Generate complete software documentation
-for the following project:
-
-Project Description:
-{project_description}
-
-Include:
-
-1. Project Overview
-2. Objectives
-3. Features
-4. User Roles
-5. System Workflow
-6. Functional Requirements
-7. Non-Functional Requirements
-8. Technologies
-9. Future Enhancements
-"""
-
-    response = client.models.generate_content(
-    model="gemini-3.8-flash",
-    contents=prompt
+client = genai.Client(
+    api_key="    ",
+    http_options={"timeout": 30000}
 )
-    
 
-    return response.text
+while True:
 
+    print("\nAI Software Documentation Generator")
+    print("1. Generate SRS")
+    print("2. Generate User Stories")
+    print("3. Generate Software Documentation")
+    print("4. Exit")
 
-def main():
+    choice = input("Enter your choice: ")
 
-    print("==============================================")
-    print(" AI SOFTWARE DOCUMENTATION GENERATOR")
-    print("==============================================")
+    if choice == "4":
+        print("Thank you!")
+        break
 
-    print("\nChoose the type of document:")
-    print("1. Software Requirements Specification (SRS)")
-    print("2. User Stories")
-    print("3. Software Documentation")
-
-    choice = input("\nEnter your choice (1-3): ").strip()
-
-    if choice == "1":
-        document_type = "SRS"
+    elif choice == "1":
+        document = "Software Requirements Specification (SRS)"
 
     elif choice == "2":
-        document_type = "User Stories"
+        document = "User Stories with Acceptance Criteria"
 
     elif choice == "3":
-        document_type = "Software Documentation"
+        document = "Software Documentation"
 
     else:
-        print("Invalid choice.")
-        return
+        print("Invalid choice")
+        continue
 
-    print("\nEnter your project description:")
-    project_description = input("> ")
+    description = input("Enter project description: ")
 
-    if not project_description.strip():
-        print("Project description cannot be empty.")
-        return
-
-    print("\nGenerating documentation...")
-    print("----------------------------------------------")
+    prompt = f"""
+    Generate {document} for the following project:
+    {description}
+    Use simple language and proper format.
+    """
 
     try:
+        print("\nGenerating documentation...")
 
-        result = generate_document(
-            project_description,
-            document_type
+        response = client.models.generate_content(
+            model="gemini-flash-lite-latest",
+            contents=prompt
         )
 
-        print("\nGENERATED DOCUMENTATION")
-        print("==============================================")
-        print(result)
+        print("\nAI Response:")
+        print(response.text)
 
     except Exception as e:
-
-        print("\nError while communicating with Gemini API.")
         print("Error:", e)
-
-
-if __name__ == "__main__":
-    main()
